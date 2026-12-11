@@ -169,6 +169,6 @@ All of these are free and need no API key.
 - Ethereum (public RPC): USDe staked in sUSDe, via the vault's `totalAssets()`, and the LINK balances of the Reserve and the non-circulating wallets
 - [Chainlink supply API](https://supply.chain.link/supply): the list of non-circulating LINK wallets
 - [DefiLlama DEX volumes and fees](https://defillama.com/dexs): volume by exchange on each of Aero's chains, and revenue to sAERO stakers
-- [CoinGecko](https://www.coingecko.com/en/coins/aerodrome-finance): AERO market cap
+- [CoinGecko](https://www.coingecko.com/en/coins/aero): AERO market cap
 
 Each run appends a row to `data/history.csv` and commits it. That builds a record of what was reported, and the commit keeps GitHub from pausing the schedule, which it does after 60 days without repo activity. Rows before December 2026 are daily, from when the digest went out every day.

@@ -79,7 +79,8 @@ AERO_PARENT = "parent#aero-protocol"  # DefiLlama's group for Aero, Aerodrome an
 AERO_CHAINS = ["Base", "Ethereum", "Robinhood Chain", "Arbitrum", "Arc", "OP Mainnet", "Ink"]
 DEX_CHAIN_URL = "https://api.llama.fi/overview/dexs/{}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true"
 AERO_REVENUE_URL = "https://api.llama.fi/summary/fees/aero-protocol?dataType=dailyHoldersRevenue&excludeTotalDataChartBreakdown=true"
-AERO_GECKO_ID = "aerodrome-finance"
+# The merged token. CoinGecko's old "aerodrome-finance" listing shrinks as holders migrate.
+AERO_GECKO_ID = "aero"
 AERO_MCAP_URL = f"https://api.coingecko.com/api/v3/simple/price?ids={AERO_GECKO_ID}&vs_currencies=usd&include_market_cap=true"
 
 # ENA buyback milestones approved in Sep 2026
