@@ -1,6 +1,6 @@
-"""Daily crypto digest on Telegram.
+"""Weekly crypto digest on Telegram.
 
-Sends one Telegram message a day with:
+Sends one Telegram message a week with:
 - Ethena: USDe supply and its progress toward the ENA buyback milestones,
   sUSDe yield, and how much USDe is staked.
 - Chainlink: total value secured (TVS) versus the next biggest oracle, and
@@ -9,9 +9,10 @@ Sends one Telegram message a day with:
   the biggest rival on each chain it runs on.
 - Whole market: total stablecoin supply and DeFi TVL, as adoption signals.
 
-Meant to run once a day from GitHub Actions. Uses only the standard library.
+Meant to run once a week from GitHub Actions. Alerts compare with a week earlier,
+so nothing that changed between digests is missed. Uses only the standard library.
 
-  python digest.py              fetch, record today's snapshot, and send
+  python digest.py              fetch, record this week's snapshot, and send
   python digest.py --dry-run    print the message instead of sending it
   python digest.py --find-chat  show the chat ID of whoever messaged the bot
 """
@@ -167,7 +168,7 @@ def change(series, days):
     return latest / old - 1 if old else None
 
 
-def changes_line(series, spans=(1, 7, 30)):
+def changes_line(series, spans=(7, 30)):
     return " · ".join(f"{days}d {fmt_pct(change(series, days))}" for days in spans)
 
 
@@ -184,17 +185,17 @@ def buyback_tier(avg):
     return reached[-1] if reached else None
 
 
-def buyback_lines(avg_now, avg_prev, avg_month_ago, today):
+def buyback_lines(avg_now, avg_week_ago, avg_month_ago, today):
     tier = buyback_tier(avg_now)
     lines = []
-    if avg_prev is not None:
-        prev_tier = buyback_tier(avg_prev)
+    if avg_week_ago is not None:
+        prev_tier = buyback_tier(avg_week_ago)
         if tier != prev_tier:
             if tier and (prev_tier is None or tier[0] > prev_tier[0]):
-                lines.append(f"🚨 14-day avg just crossed {fmt_milestone(tier[0])}: buybacks now {tier[1]}% of revenue")
+                lines.append(f"🚨 14-day avg crossed {fmt_milestone(tier[0])} this week: buybacks now {tier[1]}% of revenue")
             else:
                 now = f"{tier[1]}% of revenue" if tier else "off"
-                lines.append(f"⚠️ 14-day avg fell below {fmt_milestone(prev_tier[0])}: buybacks now {now}")
+                lines.append(f"⚠️ 14-day avg fell below {fmt_milestone(prev_tier[0])} this week: buybacks now {now}")
     if tier:
         lines.append(f"🎯 ENA buybacks: {tier[1]}% of revenue (14-day avg ≥ {fmt_milestone(tier[0])})")
 
@@ -294,10 +295,10 @@ def tvs_lines(tvs, counts, today):
     lines = []
     if order[0] != "Chainlink":
         lines.append(f"🚨 {order[0]} has passed Chainlink as the #1 oracle by TVS")
-    elif ranked(1)[0] != "Chainlink":
+    elif ranked(7)[0] != "Chainlink":
         lines.append("✅ Chainlink is back to #1 by TVS")
-    if closest != rival(1):
-        lines.append(f"⚠️ {closest} passed {rival(1)} as the closest rival")
+    if closest != rival(7):
+        lines.append(f"⚠️ {closest} passed {rival(7)} as the closest rival this week")
     lead_then, share_then = lead(30), share(30)
     lines += [
         f"Chainlink TVS: {fmt_usd(tvs['Chainlink'][0])} · #{order.index('Chainlink') + 1} · {counts['Chainlink']} protocols",
@@ -585,10 +586,10 @@ def ethena_section(today):
     avg_trend = f" ({TREND_DAYS}d {fmt_pct(avg_now / avg_month_ago - 1)})" if avg_month_ago else ""
     lines = [
         f"USDe supply: {fmt_usd(supply)}",
-        f"  {changes_line(usde)}",
+        f"  {changes_line(usde, spans=(7, 30, 90))}",
         f"  14-day avg: {fmt_usd(avg_now)}{avg_trend}",
         "",
-        *buyback_lines(avg_now, trailing_average(usde, AVG_DAYS, end_offset=1), avg_month_ago, today),
+        *buyback_lines(avg_now, trailing_average(usde, AVG_DAYS, end_offset=7), avg_month_ago, today),
         "",
     ]
     values = {"usde_supply": supply, "usde_avg14": avg_now}
@@ -706,7 +707,7 @@ SECTIONS = [
 
 
 def build_digest(now):
-    parts = [f"📊 <b>Crypto digest</b> · {now:%a %d %b %Y}"]
+    parts = [f"📊 <b>Weekly crypto digest</b> · {now:%a %d %b %Y}"]
     snapshot = {}
     for title, section in SECTIONS:
         try:

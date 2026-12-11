@@ -89,17 +89,17 @@ class BuybackLinesTest(unittest.TestCase):
 
     def test_crossing_up(self):
         lines = buyback_lines(7.6e9, 7.4e9, 6e9, TODAY)
-        self.assertEqual(lines[0], "🚨 14-day avg just crossed $7.5B: buybacks now 5% of revenue")
+        self.assertEqual(lines[0], "🚨 14-day avg crossed $7.5B this week: buybacks now 5% of revenue")
         self.assertEqual(lines[1], "🎯 ENA buybacks: 5% of revenue (14-day avg ≥ $7.5B)")
         self.assertEqual(lines[2], "Next: 10% at $10B")
 
     def test_crossing_down(self):
         lines = buyback_lines(7.4e9, 7.6e9, 8e9, TODAY)
-        self.assertEqual(lines[0], "⚠️ 14-day avg fell below $7.5B: buybacks now off")
+        self.assertEqual(lines[0], "⚠️ 14-day avg fell below $7.5B this week: buybacks now off")
 
     def test_dropping_a_tier(self):
         lines = buyback_lines(9.9e9, 10.1e9, 10e9, TODAY)
-        self.assertEqual(lines[0], "⚠️ 14-day avg fell below $10B: buybacks now 5% of revenue")
+        self.assertEqual(lines[0], "⚠️ 14-day avg fell below $10B this week: buybacks now 5% of revenue")
 
     def test_top_milestone(self):
         lines = buyback_lines(26e9, 26e9, 25e9, TODAY)
@@ -179,9 +179,9 @@ class TvsLinesTest(unittest.TestCase):
             lines,
             [
                 "Chainlink TVS: $30.0B · #1 · 500 protocols",
-                "  1d +0.0% · 7d +0.0% · 30d +20.0%",
+                "  7d +0.0% · 30d +20.0%",
                 "Closest rival: RedStone $3.00B · 90 protocols",
-                "  1d +3.4% · 7d +20.0% · 30d +50.0%",
+                "  7d +20.0% · 30d +50.0%",
                 "Lead: 10.0x (30d ago 12.5x)",
                 "Share of all oracle TVS: 82% (30d ago 82%)",
                 "Next: Pyth $2.00B · Api3 $1.00B",
@@ -196,8 +196,17 @@ class TvsLinesTest(unittest.TestCase):
         }
         lines = tvs_lines(tvs, Counter(), TODAY)
         self.assertEqual(lines[0], "🚨 RedStone has passed Chainlink as the #1 oracle by TVS")
-        self.assertEqual(lines[1], "⚠️ RedStone passed Pyth as the closest rival")
+        self.assertEqual(lines[1], "⚠️ RedStone passed Pyth as the closest rival this week")
         self.assertEqual(lines[2], "Chainlink TVS: $10.0B · #2 · 0 protocols")
+
+    def test_alerts_compare_with_a_week_ago(self):
+        # The rival changed 3 days ago, so a weekly digest must still report it.
+        tvs = {
+            "Chainlink": {0: 30e9, 1: 30e9, 7: 30e9, 30: 30e9},
+            "RedStone": {0: 3e9, 1: 3e9, 7: 1e9, 30: 1e9},
+            "Pyth": {0: 2e9, 1: 2e9, 7: 2e9, 30: 2e9},
+        }
+        self.assertEqual(tvs_lines(tvs, Counter(), TODAY)[0], "⚠️ RedStone passed Pyth as the closest rival this week")
 
 
 class LinkReserveTest(unittest.TestCase):

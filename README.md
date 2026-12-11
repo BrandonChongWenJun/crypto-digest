@@ -1,6 +1,6 @@
 # Crypto digest
 
-A Telegram message every morning (about 9am Singapore time) covering:
+A Telegram message every Monday morning (about 9am Singapore time) covering:
 
 - **Ethena:** USDe supply, its 14-day average, and progress toward the ENA buyback milestones. Also the sUSDe yield, how much USDe is staked, whether the Reserve Fund is being drawn down, and whether Ethena Pay is growing.
 - **Chainlink:** the total value secured (TVS) by Chainlink oracles, and how far it leads the next biggest oracle.
@@ -11,11 +11,11 @@ A Telegram message every morning (about 9am Singapore time) covering:
 It runs on GitHub Actions for free, so your computer doesn't need to be on.
 
 ```
-📊 Crypto digest · Mon 19 Oct 2026
+📊 Weekly crypto digest · Mon 19 Oct 2026
 
 Ethena
 USDe supply: $4.68B
-  1d +0.0% · 7d −1.6% · 30d −2.6%
+  7d −1.6% · 30d −2.6% · 90d −0.3%
   14-day avg: $4.79B (30d +4.7%)
 
 🎯 ENA buybacks start at a $7.5B 14-day avg (5% of revenue)
@@ -34,9 +34,9 @@ USDtb supply: $354.9M · 7d −20.5% · 30d −31.4%
 
 Chainlink
 Chainlink TVS: $33.1B · #1 · 532 protocols
-  1d +1.0% · 7d −1.3% · 30d −3.9%
+  7d −1.3% · 30d −3.9%
 Closest rival: Pyth $2.48B · 306 protocols
-  1d +1.8% · 7d −2.9% · 30d +0.1%
+  7d −2.9% · 30d +0.1%
 Lead: 13.3x (30d ago 13.8x)
 Share of all oracle TVS: 81% (30d ago 81%)
 Next: RedStone $2.11B · Atlas $981.8M
@@ -82,7 +82,7 @@ In September 2026, ENA holders [voted to approve](https://gov.ethenafoundation.c
 |---|---|---|---|---|---|
 | Share of revenue used to buy back ENA | 5% | 10% | 15% | 20% | 25% |
 
-The vote doesn't define how supply is measured. The Risk Committee recommended a 14-day average, so a single large mint can't trigger a milestone, and this bot uses that. When the 14-day average crosses a milestone in either direction, the digest leads with an alert.
+The vote doesn't define how supply is measured. The Risk Committee recommended a 14-day average, so a single large mint can't trigger a milestone, and this bot uses that. When the 14-day average crosses a milestone in either direction during the week, the digest leads with an alert.
 
 ## Ethena's Reserve Fund and Ethena Pay
 
@@ -101,9 +101,9 @@ Total value secured is the money in DeFi protocols that would be at risk if an o
 - A protocol that depends on two oracles counts fully toward both.
 - Protocols' in-house prices and DEX prices (TWAPs) aren't oracle providers, so they're left out of the ranking.
 
-The totals land close to DefiLlama's own page, but not exactly on it. The 1d, 7d and 30d changes use today's list of which protocol uses which oracle, so they show whether each oracle's existing clients grew. A protocol switching oracles shows up as a jump in the totals instead.
+The totals land close to DefiLlama's own page, but not exactly on it. The 7d and 30d changes use today's list of which protocol uses which oracle, so they show whether each oracle's existing clients grew. A protocol switching oracles shows up as a jump in the totals instead.
 
-The digest alerts you if another oracle passes Chainlink, or if a different oracle becomes the closest rival.
+The digest alerts you if another oracle passes Chainlink, or if a different oracle became the closest rival during the week.
 
 ## The LINK Reserve
 
@@ -144,13 +144,13 @@ DefiLlama groups Aero, Aerodrome and Velodrome under one protocol, so the number
    gh secret set TELEGRAM_BOT_TOKEN
    gh secret set TELEGRAM_CHAT_ID
    ```
-5. To test it, open Actions → Daily digest → **Run workflow**. Tick "Preview only" to see the message in the run log without sending it.
+5. To test it, open Actions → Weekly digest → **Run workflow**. Tick "Preview only" to see the message in the run log without sending it.
 
-If a run fails, GitHub emails you.
+If a run fails, GitHub emails you. To send on a different day, change the `cron` line in `.github/workflows/weekly.yml` (the last field is the weekday: 0 is Sunday, 1 is Monday).
 
 ## Local commands
 
-- `py digest.py --dry-run` prints today's message without sending it.
+- `py digest.py --dry-run` prints this week's message without sending it.
 - `py digest.py` sends it, using `.env`.
 - `py -m unittest test_digest` runs the tests.
 
@@ -171,4 +171,4 @@ All of these are free and need no API key.
 - [DefiLlama DEX volumes and fees](https://defillama.com/dexs): volume by exchange on each of Aero's chains, and revenue to sAERO stakers
 - [CoinGecko](https://www.coingecko.com/en/coins/aerodrome-finance): AERO market cap
 
-Each run appends a row to `data/history.csv` and commits it. That builds a record of what was reported, and the commit keeps GitHub from pausing the schedule, which it does after 60 days without repo activity.
+Each run appends a row to `data/history.csv` and commits it. That builds a record of what was reported, and the commit keeps GitHub from pausing the schedule, which it does after 60 days without repo activity. Rows before December 2026 are daily, from when the digest went out every day.
